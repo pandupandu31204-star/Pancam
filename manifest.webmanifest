@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Pancam \u2014 Natural Camera",
+  "short_name": "Pancam",
+  "description": "Kamera natural untuk foto dan video.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a0c",
+  "theme_color": "#090a0c",
+  "categories": [
+    "photo",
+    "video",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/pancam-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pancam-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pancam-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="Pancam — kamera natural untuk foto dan video.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/pancam-192.png">
+<title>Pancam — Camera</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#15171b;--muted:#a5a9b1;--white:#f7f7f8;--accent:#dce7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}.app{max-width:560px;margin:auto;min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 5px}.brand{font-size:19px;font-weight:750;letter-spacing:.3px}.brand span{color:#aebdd8}.top-actions{display:flex;gap:9px}.iconbtn{width:40px;height:40px;border-radius:50%;background:#1a1d22;display:grid;place-items:center;font-size:17px}
+.stage{position:relative;flex:1;min-height:360px;max-height:calc(100svh - 230px);background:#171a20;border-radius:25px;overflow:hidden;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transform:scaleX(1)}
+.stage.mirror video{transform:scaleX(-1)}.placeholder{z-index:1;text-align:center;color:#b7bdc8;padding:25px;max-width:280px}.placeholder .cam{font-size:42px;margin-bottom:12px}.placeholder p{font-size:13px;line-height:1.5;color:#9299a6}
+.grid{position:absolute;inset:0;pointer-events:none;opacity:.4;background:linear-gradient(90deg,transparent 33.1%,#fff 33.3%,transparent 33.6%,transparent 66.3%,#fff 66.5%,transparent 66.8%),linear-gradient(0deg,transparent 33.1%,#fff 33.3%,transparent 33.6%,transparent 66.3%,#fff 66.5%,transparent 66.8%)}
+.stage-tools{position:absolute;z-index:2;top:13px;left:13px;right:13px;display:flex;justify-content:space-between;align-items:center}.pill{background:#08090bbd;border:1px solid #ffffff20;border-radius:30px;padding:8px 12px;font-size:11px;backdrop-filter:blur(12px)}.stage-right{display:flex;gap:8px}
+.status{display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;background:#69d69a;border-radius:50%}
+.zoom-row{position:absolute;z-index:2;bottom:15px;left:0;right:0;display:flex;justify-content:center;gap:10px}.zoom{background:#08090bbd;border:1px solid #ffffff20;border-radius:25px;padding:8px 13px;font-size:12px}.zoom.active{background:#f5f6f8;color:#101114}
+.controls{padding:17px 3px 12px}.modes{display:flex;justify-content:center;gap:27px;align-items:center;margin-bottom:19px}.mode{font-size:12px;letter-spacing:1.2px;color:#858b96;background:none;padding:5px}.mode.active{color:#fff;font-weight:750}
+.capture-row{display:flex;align-items:center;justify-content:space-between;padding:0 16px}.gallery{width:48px;height:48px;border-radius:13px;background:#22262d;display:grid;place-items:center;overflow:hidden;font-size:21px}.gallery img{width:100%;height:100%;object-fit:cover}
+.shutter{width:76px;height:76px;border:4px solid #f4f5f6;border-radius:50%;background:transparent;display:grid;place-items:center;position:relative}.shutter:after{content:"";width:60px;height:60px;background:#f4f5f6;border-radius:50%;transition:.12s}.shutter:active:after{transform:scale(.88)}.shutter.record:after{width:27px;height:27px;border-radius:7px;background:#ff4b55}
+.side-action{width:48px;height:48px;border-radius:50%;background:#22262d;font-size:20px;display:grid;place-items:center}
+.hint{text-align:center;color:#777f8b;font-size:11px;margin:14px 0 2px}
+.bottom{padding:10px 3px 13px;display:flex;justify-content:space-between;align-items:center;color:#858c98;font-size:11px}
+#message{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#f1f3f7;color:#11141a;border-radius:24px;padding:11px 16px;font-size:12px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s;z-index:10;white-space:nowrap}#message.show{opacity:1}
+.modal{position:fixed;inset:0;background:#000b;z-index:8;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{width:min(560px,100%);max-height:82svh;overflow:auto;background:#15171c;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheet h2{font-size:17px;margin:0}.close{background:#292d34;border-radius:50%;width:34px;height:34px}.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.gallery-grid img,.gallery-grid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#242830}.empty{color:#8e96a3;font-size:13px;text-align:center;padding:30px 0}.settings-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #ffffff12;font-size:13px}.settings-row select{background:#282c33;color:white;border:0;padding:8px;border-radius:9px}
+@media(min-height:800px){.stage{max-height:calc(100svh - 255px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">pan<span>cam</span></div><div class="top-actions"><button class="iconbtn" id="gridBtn" aria-label="Grid">▦</button><button class="iconbtn" id="settingsBtn" aria-label="Pengaturan">⚙</button></div></header>
+<main class="stage" id="stage">
+<video id="video" autoplay playsinline muted></video>
+<div class="placeholder" id="placeholder"><div class="cam">◉</div><strong>Kamera siap dibuka</strong><p>Tekan tombol di bawah untuk mengaktifkan kamera.</p><button id="startBtn" style="margin-top:10px;background:#f1f3f7;color:#11141a;padding:12px 18px;border-radius:24px;font-weight:700">Aktifkan kamera</button></div>
+<div class="grid" id="grid" hidden></div>
+<div class="stage-tools"><div class="pill status"><span class="dot"></span><span id="status">CAMERA OFF</span></div><div class="stage-right"><button class="pill" id="flashBtn">⚡ 2× Off</button><button class="pill" id="ratioBtn">4:3</button></div></div>
+<div class="zoom-row"><button class="zoom active" data-zoom="1">1×</button><button class="zoom" data-zoom="1.5">1.5×</button><button class="zoom" data-zoom="2">2×</button></div>
+</main>
+<section class="controls">
+<div class="modes"><button class="mode active" id="photoMode">FOTO</button><button class="mode" id="videoMode">VIDEO</button><button class="mode" id="liveBtn" aria-pressed="false">LIVE OFF</button></div>
+<div class="capture-row">
+<button class="gallery" id="galleryBtn" aria-label="Galeri">▧</button>
+<button class="shutter" id="shutter" aria-label="Ambil foto"></button>
+<button class="side-action" id="switchBtn" aria-label="Ganti kamera">↻</button>
+</div>
+<div class="hint" id="hint">Foto natural · siap mengabadikan momen</div>
+</section>
+<footer class="bottom"><span>PANCAM · WEB CAMERA</span><span id="resolution">MENUNGGU KAMERA</span></footer>
+</div>
+<div id="message"></div>
+<div class="modal" id="galleryModal"><div class="sheet"><div class="sheet-head"><h2>Hasil Pancam</h2><button class="close" data-close="galleryModal">✕</button></div><div id="galleryContent" class="gallery-grid"></div></div></div>
+<div class="modal" id="settingsModal"><div class="sheet"><div class="sheet-head"><h2>Pengaturan kamera</h2><button class="close" data-close="settingsModal">✕</button></div>
+<div class="settings-row"><span>Kualitas foto</span><select id="quality"><option value="1">Standar</option><option value="1.5" selected>Tinggi</option><option value="2">Maksimal</option></select></div>
+<div class="settings-row"><span>Suara shutter</span><select id="sound"><option value="on">Aktif</option><option value="off">Nonaktif</option></select></div>
+<p style="font-size:11px;color:#9299a6;line-height:1.6">Kualitas akhir mengikuti kemampuan kamera dan browser perangkat. Live Photo membuat foto plus klip singkat setelah tombol ditekan. Flash 2× hanya berfungsi jika browser memberi akses torch. Hindari flash berkedip jika sensitif terhadap cahaya.</p>
+</div></div>
+<script>
+const video=document.querySelector('#video'),stage=document.querySelector('#stage'),placeholder=document.querySelector('#placeholder'),statusEl=document.querySelector('#status'),resolution=document.querySelector('#resolution'),shutter=document.querySelector('#shutter'),hint=document.querySelector('#hint');
+let stream=null,facing='environment',mode='photo',recording=false,recorder=null,chunks=[],items=[],zoom=1,gridOn=false,flashEnabled=false,liveEnabled=false,ratio='4:3';
+function toast(t){const m=document.querySelector('#message');m.textContent=t;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),2300)}
+async function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){toast('Browser ini belum mendukung akses kamera.');return}
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+  video.srcObject=stream;await video.play();placeholder.hidden=true;statusEl.textContent='LIVE';resolution.textContent=video.videoWidth+' × '+video.videoHeight;stage.classList.toggle('mirror',facing==='user');
+  applyZoom();toast('Kamera aktif');
+ }catch(e){console.error(e);placeholder.hidden=false;statusEl.textContent='CAMERA OFF';toast(e.name==='NotAllowedError'?'Akses kamera ditolak. Periksa izin situs di Chrome.':e.name==='NotFoundError'?'Kamera tidak ditemukan di perangkat.':e.name==='NotReadableError'?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi kamera lain lalu coba lagi.':'Kamera gagal dibuka: '+e.name)}
+}
+function applyZoom(){
+ const track=stream?.getVideoTracks()[0],caps=track?.getCapabilities?.();
+ if(caps?.zoom){let z=Math.min(caps.zoom.max,Math.max(caps.zoom.min,zoom));track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{});video.style.transform=facing==='user'?'scaleX(-1)':'scaleX(1)';}
+ else video.style.transform=(facing==='user'?'scaleX(-1) ':'')+`scale(${zoom})`;
+}
+function setMode(m){mode=m;document.querySelector('#photoMode').classList.toggle('active',m==='photo');document.querySelector('#videoMode').classList.toggle('active',m==='video');shutter.classList.toggle('record',m==='video');hint.textContent=m==='photo'?'Foto natural · siap mengabadikan momen':'Video · tekan tombol untuk mulai / berhenti';shutter.setAttribute('aria-label',m==='photo'?'Ambil foto':'Rekam video')}
+function clickSound(){if(document.querySelector('#sound').value==='off')return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.035;o.start();o.stop(c.currentTime+.045)}catch{}}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function doubleFlash(){
+ if(!flashEnabled)return;
+ const track=stream?.getVideoTracks()[0],caps=track?.getCapabilities?.();
+ if(!caps?.torch){toast('Flash 2× tidak didukung kamera/browser ini. Foto tetap diambil.');return}
+ try{
+  for(let i=0;i<2;i++){
+   await track.applyConstraints({advanced:[{torch:true}]});await wait(110);
+   await track.applyConstraints({advanced:[{torch:false}]});if(i===0)await wait(130);
+  }
+ }catch(e){try{await track.applyConstraints({advanced:[{torch:false}]})}catch{}toast('Flash tidak dapat digunakan. Foto tetap diambil.')}
+}
+function captureStill(){
+ const c=document.createElement('canvas'),vW=video.videoWidth,vH=video.videoHeight;if(!vW)return null;
+ let w=vW,h=vH,sx=0,sy=0,sw=w,sh=h;
+ if(ratio==='1:1'){if(w>h){sx=(w-h)/2;sw=h;w=h}else{sy=(h-w)/2;sh=w;h=w}}
+ const q=Number(document.querySelector('#quality').value);c.width=Math.round(sw*q);c.height=Math.round(sh*q);const ctx=c.getContext('2d');if(facing==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(video,sx,sy,sw,sh,0,0,c.width,c.height);
+ return new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.94));
+}
+async function takePhoto(){
+ if(!stream){toast('Buka kamera dulu.');return}
+ if(liveEnabled && typeof MediaRecorder!=='undefined'){
+  const vtrack=stream.getVideoTracks()[0];let liveRec,liveChunks=[];
+  try{
+   liveRec=new MediaRecorder(new MediaStream([vtrack]));
+   liveRec.ondataavailable=e=>{if(e.data.size)liveChunks.push(e.data)};
+   liveRec.start();
+  }catch(e){liveRec=null;toast('Live Photo tidak didukung; foto biasa tetap diambil.')}
+  await doubleFlash();await wait(350);
+  const photoBlob=await captureStill();
+  if(photoBlob){const url=URL.createObjectURL(photoBlob);items.unshift({url,blob:photoBlob,type:'photo',name:'Pancam_'+Date.now()+'.jpg'});updateGallery();clickSound()}
+  if(liveRec){await wait(1000);liveRec.stop();await new Promise(resolve=>{liveRec.onstop=()=>{const blob=new Blob(liveChunks,{type:liveRec.mimeType||'video/webm'});const url=URL.createObjectURL(blob);const ext=blob.type.includes('mp4')?'mp4':'webm';items.unshift({url,blob,type:'live',name:'Pancam_Live_'+Date.now()+'.'+ext});updateGallery();resolve()}});toast('Live Photo berhasil dibuat')}
+  else if(photoBlob)toast('Foto berhasil diambil');
+  return;
+ }
+ await doubleFlash();const blob=await captureStill();if(!blob)return;const url=URL.createObjectURL(blob);items.unshift({url,blob,type:'photo',name:'Pancam_'+Date.now()+'.jpg'});updateGallery();toast('Foto berhasil diambil');clickSound();
+}
+async function startRecording(){
+ if(!stream){toast('Aktifkan kamera dulu.');return}
+ const vtrack=stream.getVideoTracks()[0];
+ let atrack=null;
+ try{const audioStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});atrack=audioStream.getAudioTracks()[0]}catch(e){toast('Mikrofon tidak diizinkan. Video akan direkam tanpa suara.')}
+ const recordStream=new MediaStream([vtrack,...(atrack?[atrack]:[])]);
+ const mime=['video/mp4;codecs=h264','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ try{recorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:{});chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),url=URL.createObjectURL(blob),ext=blob.type.includes('mp4')?'mp4':'webm';items.unshift({url,blob,type:'video',name:'Pancam_'+Date.now()+'.'+ext});updateGallery();toast('Video tersimpan di galeri Pancam')};recorder.start();recording=true;shutter.classList.add('record');statusEl.textContent='● REC';hint.textContent='Sedang merekam · tekan lagi untuk berhenti';}
+ catch(e){toast('Perekaman tidak tersedia di browser ini.')}
+}
+function stopRecording(){if(recorder&&recording){recorder.stop();recording=false;shutter.classList.remove('record');statusEl.textContent='LIVE';hint.textContent='Video selesai direkam'}}
+shutter.addEventListener('click',()=>{if(mode==='photo')takePhoto();else recording?stopRecording():startRecording()});
+document.querySelector('#startBtn').onclick=startCamera;
+document.querySelector('#photoMode').onclick=()=>setMode('photo');document.querySelector('#videoMode').onclick=()=>setMode('video');
+document.querySelector('#switchBtn').onclick=()=>{facing=facing==='environment'?'user':'environment';startCamera()};
+document.querySelector('#gridBtn').onclick=()=>{gridOn=!gridOn;document.querySelector('#grid').hidden=!gridOn;toast(gridOn?'Grid aktif':'Grid nonaktif')};
+document.querySelectorAll('.zoom').forEach(b=>b.onclick=()=>{zoom=Number(b.dataset.zoom);document.querySelectorAll('.zoom').forEach(x=>x.classList.toggle('active',x===b));applyZoom()});
+document.querySelector('#flashBtn').onclick=()=>{flashEnabled=!flashEnabled;document.querySelector('#flashBtn').textContent=flashEnabled?'⚡ 2× On':'⚡ 2× Off';if(flashEnabled)toast('Flash akan berkedip dua kali saat foto (jika didukung)')};
+document.querySelector('#liveBtn').onclick=()=>{liveEnabled=!liveEnabled;const b=document.querySelector('#liveBtn');b.textContent=liveEnabled?'LIVE ON':'LIVE OFF';b.classList.toggle('active',liveEnabled);b.setAttribute('aria-pressed',String(liveEnabled));toast(liveEnabled?'Live Photo aktif · klip singkat ikut direkam':'Live Photo nonaktif')};
+document.querySelector('#ratioBtn').onclick=()=>{ratio=ratio==='4:3'?'1:1':'4:3';document.querySelector('#ratioBtn').textContent=ratio;toast('Rasio foto '+ratio)};
+function updateGallery(){const box=document.querySelector('#galleryContent');box.innerHTML='';if(!items.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">Belum ada foto atau video.<br>Hasil jepretanmu akan muncul di sini.</div>';document.querySelector('#galleryBtn').textContent='▧';return}const first=items[0];if(first.type==='photo'){const im=document.createElement('img');im.src=first.url;document.querySelector('#galleryBtn').replaceChildren(im)}else document.querySelector('#galleryBtn').textContent=first.type==='live'?'LIVE':'▶';items.forEach(item=>{const wrap=document.createElement('div');wrap.style.position='relative';const media=document.createElement(item.type==='photo'?'img':'video');media.src=item.url;if(item.type!=='photo')media.muted=true;wrap.append(media);const a=document.createElement('a');a.href=item.url;a.download=item.name;a.textContent=item.type==='live'?'↓ Simpan Live Photo':'↓ Simpan';a.style.cssText='display:block;text-align:center;background:#2a3039;color:white;text-decoration:none;font-size:11px;padding:8px;border-radius:8px;margin-top:4px';wrap.append(a);box.append(wrap)})}
+document.querySelector('#galleryBtn').onclick=()=>{updateGallery();document.querySelector('#galleryModal').classList.add('open')};
+document.querySelector('#settingsBtn').onclick=()=>document.querySelector('#settingsModal').classList.add('open');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelector('#'+b.dataset.close).classList.remove('open'));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+updateGallery();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Pancam offline support:', err));
+  });
+}
+</script>
+
+</body>
+</html>
